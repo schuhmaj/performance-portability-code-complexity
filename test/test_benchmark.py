@@ -6,7 +6,7 @@ import pytest
 
 from ppbcc.benchmark.cli import build_parser
 from ppbcc.benchmark.reports import load_reports
-from ppbcc.benchmark.runner import find_files
+from ppbcc.benchmark.runner import find_files, run_benchmarks
 from ppbcc.constants import (
     BENCHMARK_PROBLEM,
     DESCRIPTION,
@@ -34,6 +34,19 @@ def test_find_files_applies_include_exclude_and_executable(tmp_path):
     )
 
     assert matches == [selected.resolve()]
+
+
+def test_a_crashed_benchmark_runs_again_next_time(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "vec_cpp"
+    target.write_text(
+        '#!/bin/sh\n[ -f crashed ] && { echo "{}" > vec_cpp.json; exit 0; }\n'
+        "touch crashed\necho '{\"benchmarks\": [' > vec_cpp.json\nexit 1\n"
+    )
+    target.chmod(0o755)
+
+    assert run_benchmarks([target]) == []
+    assert [path.read_text() for path in run_benchmarks([target])] == ["{}\n"]
 
 
 def test_benchmark_cli_has_no_chart_options():
