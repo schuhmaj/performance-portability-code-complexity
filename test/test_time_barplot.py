@@ -148,6 +148,17 @@ def test_time_barplot_uses_the_largest_size_and_the_selected_time(
     assert set(kokkos) == {800.0 * 1e6}
 
 
+def test_time_barplot_stops_cleanly_on_an_infinite_precision(tmp_path, captured):
+    csv_path = tmp_path / "benchmarks.csv"
+    _write_benchmarks(csv_path)
+    frame = pd.read_csv(csv_path)
+    frame[PRECISION] = float("inf")
+    frame.to_csv(csv_path, index=False)
+
+    assert cli.p2analysis_main(["time-barplot", str(csv_path)]) == 1
+    assert "outputs" not in captured
+
+
 def test_time_barplot_normalizes_to_peak_and_splits_the_legend(
     tmp_path, captured
 ):

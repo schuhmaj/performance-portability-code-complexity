@@ -917,7 +917,7 @@ def _analyze(args: argparse.Namespace) -> int:
             legend_output = output.with_name(f"{output.stem}_legend.pdf")
             save_figure(legend_figure, legend_output)
         return 0
-    except (FileNotFoundError, OSError, ValueError) as error:
+    except (FileNotFoundError, OSError, OverflowError, ValueError) as error:
         logger.error(str(error))
         return 1
 
