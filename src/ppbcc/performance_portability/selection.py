@@ -291,14 +291,7 @@ def select_problem_rows(
         numeric_precision = pd.to_numeric(selected[PRECISION], errors="coerce")
         selected = selected.loc[numeric_precision.eq(precision)].copy()
         if selected.empty:
-            available = sorted(
-                pd.to_numeric(
-                    df.loc[df[BENCHMARK_PROBLEM] == resolved_name, PRECISION],
-                    errors="coerce",
-                )
-                .dropna()
-                .unique()
-            )
+            available = sorted(numeric_precision.dropna().unique())
             raise ValueError(
                 f"Precision {precision} has no rows for {resolved_name}. "
                 f"Available precisions: {available}"

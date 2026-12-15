@@ -1,5 +1,6 @@
 """Tests for application-efficiency and portability analysis."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -71,6 +72,15 @@ def test_missing_hardware_gives_zero_default_portability():
         portability[APPLICATION].eq("Kokkos"), PERFORMANCE_PORTABILITY
     ].item()
     assert kokkos_pp == 0.0
+
+
+def test_the_available_precisions_come_from_the_selected_size():
+    frame = _benchmark_frame()
+    frame[PRECISION] = [32, 64, 64]
+    frame[PROBLEM_SIZE] = [64, 128, 128]
+    with pytest.raises(ValueError) as error:
+        select_problem_rows(frame, "NBody", None, None, 64.0, 64)
+    assert str(error.value).endswith(f"Available precisions: {[np.int64(32)]}")
 
 
 def test_non_zero_portability_omits_unsupported_hardware():
