@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 from typing import Iterable
 
-import numpy as np
 import pandas as pd
 from loguru import logger
 
@@ -207,14 +206,11 @@ def _filter_problem_size(
 ) -> pd.DataFrame:
     """Select one exact numeric problem size from already filtered rows."""
     numeric_sizes = pd.to_numeric(df[PROBLEM_SIZE], errors="coerce")
-    size_mask = np.isclose(
-        numeric_sizes.to_numpy(dtype=float), problem_size, equal_nan=False
-    )
-    selected = df.loc[size_mask].copy()
+    selected = df.loc[numeric_sizes.eq(problem_size)].copy()
     if selected.empty:
         available = sorted(numeric_sizes.dropna().unique())
         raise ValueError(
-            f"Problem size {problem_size:g} has no rows for {problem_name}. "
+            f"Problem size {problem_size:.15g} has no rows for {problem_name}. "
             f"Available sizes: {available}"
         )
     return selected

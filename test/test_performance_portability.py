@@ -59,6 +59,15 @@ def _benchmark_frame() -> pd.DataFrame:
     )
 
 
+def test_a_size_next_to_an_existing_one_has_no_rows():
+    frame = _benchmark_frame()
+    frame[PROBLEM_SIZE] = 100_000_000
+    selected, _, _ = select_problem_rows(frame, "NBody", None, None, 100_000_000.0, None)
+    assert len(selected) == 3
+    with pytest.raises(ValueError, match="Problem size 100000001 has no rows for NBody"):
+        select_problem_rows(frame, "NBody", None, None, 100_000_001.0, None)
+
+
 def test_missing_hardware_gives_zero_default_portability():
     efficiency, portability = calculate_metrics(_benchmark_frame(), False)
 
