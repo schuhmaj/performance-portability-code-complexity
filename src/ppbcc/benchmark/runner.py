@@ -174,6 +174,7 @@ def run_benchmarks(
             report_files.append(output_file)
         except subprocess.CalledProcessError as e:
             logger.error(f"Failed to execute {target}: {e}")
+            output_file.unlink(missing_ok=True)
     return report_files
 
 
