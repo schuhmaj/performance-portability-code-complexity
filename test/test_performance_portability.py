@@ -92,6 +92,61 @@ def test_problem_selection_supports_unique_partial_name():
     assert not description_is_workload
 
 
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        pytest.param(
+            [
+                ("Cpp", "Eros"),
+                ("Cpp", "Itokawa"),
+                ("Kokkos", "Eros"),
+                ("Kokkos", "Itokawa"),
+            ],
+            True,
+            id="model-names",
+        ),
+        pytest.param(
+            [("Cuda", "Naive"), ("Cuda", "Cublas"), ("Kokkos", "")],
+            False,
+            id="variants",
+        ),
+        pytest.param(
+            [
+                ("Cpp", ""),
+                ("OpenMP", "Naive"),
+                ("Kokkos", "Naive"),
+                ("KernelAbstractions", "Naive"),
+            ],
+            False,
+            id="variant-shared-by-most-paradigms",
+        ),
+    ],
+)
+def test_description_is_workload_only_when_every_paradigm_has_it(rows, expected):
+    frame = pd.DataFrame(
+        [
+            ["NBody", paradigm, description, 32, "NVIDIA", 100, 10.0, "ms"]
+            for paradigm, description in rows
+        ],
+        columns=[
+            BENCHMARK_PROBLEM,
+            PARADIGM,
+            DESCRIPTION,
+            PRECISION,
+            HARDWARE,
+            PROBLEM_SIZE,
+            WALL_CLOCK_TIME,
+            TIME_UNIT,
+        ],
+    )
+
+    _, _, description_is_workload = select_problem_rows(
+        frame, "NBody", None, None, None, 32
+    )
+
+    assert description_is_workload is expected
+
+
 def test_size_all_is_supported_and_is_the_default():
     assert parse_problem_size("ALL") == ALL_SIZE
     args = build_p2_parser().parse_args(["cascade", "results.csv"])

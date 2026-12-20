@@ -182,10 +182,11 @@ def _compile_description_filter(
 def _description_is_workload(df: pd.DataFrame) -> bool:
     """Infer whether Description identifies workloads rather than variants.
 
-    A descriptor is treated as a workload dimension when each selected,
-    non-empty description is implemented by at least half of the paradigms.
-    This identifies the polyhedral model names while retaining implementation
-    variants such as ``Cuda[Naive]`` and ``Cuda[Cublas]`` as applications.
+    A descriptor is treated as a workload dimension when every selected
+    paradigm implements every non-empty description, as with the polyhedral
+    model names. Implementation variants such as ``Cuda[Naive]`` and
+    ``Cuda[Cublas]`` stay applications, even when only a few paradigms are
+    selected and most of them share one variant.
 
     Args:
         df: Filtered benchmark rows.
@@ -199,7 +200,7 @@ def _description_is_workload(df: pd.DataFrame) -> bool:
     paradigm_count = max(df[PARADIGM].nunique(), 1)
     coverage = described.groupby(DESCRIPTION)[PARADIGM].nunique() / paradigm_count
     logger.debug(f"Description coverage ratios: {coverage.to_dict()}")
-    return bool((coverage >= 0.5).all())
+    return bool((coverage == 1).all())
 
 
 def _filter_problem_size(
